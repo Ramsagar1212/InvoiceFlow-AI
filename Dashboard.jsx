@@ -15,10 +15,10 @@ function Breakdown({title,items}){
  </div>)}</div></article>
 }
 
-export default function Dashboard({open}){
+export default function Dashboard({open,path}){
  const [filters,change]=useState(initial),[result,set]=useState(null),[error,warn]=useState('')
  const [revision,reload]=useState(0)
- const url='/history?'+new URLSearchParams(filters)
+ const url=path+'?'+new URLSearchParams(filters)
  const update=key=>e=>change({...filters,[key]:key==='review'?e.target.checked:e.target.value})
  useEffect(()=>{
   const controller=new AbortController()
@@ -35,7 +35,7 @@ export default function Dashboard({open}){
  async function remove(r){
   if(!confirm('Permanently delete '+r.vendor+' invoice '+r.number+' from local history?'))return
   try{
-   const response=await fetch('/history/'+r.id,{method:'DELETE'})
+   const response=await fetch(path+'/'+r.id,{method:'DELETE'})
    if(!response.ok&&response.status!==404)throw Error('Could not delete this invoice.')
    reload(n=>n+1)
   }catch(e){warn(e.message)}

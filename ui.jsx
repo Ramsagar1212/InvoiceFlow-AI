@@ -1,3 +1,4 @@
+import {Clients,Switcher} from './Clients'
 import Dashboard from './Dashboard'
 import React,{useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -22,6 +23,12 @@ function GstReview({row}){
  </div>
 }
 function App(){
+ return <Clients>{props=><Workspace key={props.business.id} {...props}/>}</Clients>
+}
+function Workspace(props){
+ const {business}=props
+ const path='/clients/'+business.id+'/history'
+
  const [rows,set]=useState([]), [busy,status]=useState(''), [err,error]=useState(''), picker=useRef()
  const [dashboard,show]=useState(true),[notice,notify]=useState('')
  async function save(row){
@@ -29,7 +36,7 @@ function App(){
   notify('')
   patch({saving:true,issue:''})
   try{
-   const r=await fetch('/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:row.values})})
+   const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:row.values})})
    const data=await r.json()
    if(!r.ok)throw Error(data.detail)
    set(old=>old.filter(x=>x.id!==row.id))
@@ -55,8 +62,9 @@ function App(){
   status('')
  }
  async function demo(){
+  status('Loading sample…')
   try{const r=await fetch('/sample.pdf');await add([new File([await r.blob()],'Sample invoice.pdf')])}
-  catch{error('Unable to load sample. Check the local server.')}
+  catch{status('');error('Unable to load sample. Check the local server.')}
  }
  async function download(e){
   e.preventDefault()
@@ -64,13 +72,13 @@ function App(){
    const r=await fetch('/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rows.map(x=>x.values))})
    if(!r.ok)throw Error('Check currency fields before exporting.')
    const a=document.createElement('a')
-   a.href=URL.createObjectURL(await r.blob());a.download='InvoiceFlow.xlsx';a.click()
+   a.href=URL.createObjectURL(await r.blob());a.download='InvoiceFlow-'+business.id+'-drafts.xlsx';a.click()
    setTimeout(()=>URL.revokeObjectURL(a.href),5000)
   }catch(e){error(e.message)}
  }
  return <><header><nav><b><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#096852"/><path d="M9 10h17M9 17h12M9 24h7" stroke="#ccfce4" strokeWidth="3.5"/></svg>InvoiceFlow AI</b><div><button disabled={rows.some(r=>r.saving)} className={dashboard?'':'light'} onClick={()=>show(true)}>Dashboard</button>
  <button className={dashboard?'light':''} onClick={()=>show(false)}>Import invoices {rows.length?'('+rows.length+')':''}</button></div><i>● Local only</i></nav></header>
- <main>{dashboard&&<Dashboard open={()=>show(false)}/>}<div hidden={dashboard}><h1>Invoices to Excel</h1><p>Extract invoice details, review each invoice and save it to history or download the batch.</p>
+ <main><Switcher {...props} locked={!!busy||rows.length>0}/>{dashboard&&<Dashboard path={path} open={()=>show(false)}/>}<div hidden={dashboard}><h1>Invoices to Excel</h1><p>Extract invoice details, review each invoice and save it to history or download the batch.</p>
  <section onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();add([...e.dataTransfer.files])}}>
  <svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="#096852" strokeWidth="2.5" strokeLinejoin="round"><circle cx="32" cy="32" r="32" fill="#def6eb" stroke="none"/><path d="M32 39V16m-9 9 9-9 9 9M16 35v10q0 3 3 3h26q3 0 3-3V35"/></svg>
  <h2>Drop invoices here</h2><p>PDF, PNG or JPG · One invoice per file · Up to 10 MB and 5 pages each</p>
@@ -84,7 +92,7 @@ function App(){
  <div className="grid">{fields.map((f,j)=><label key={f}>{f}<input disabled={row.saving} value={row.values[j]} placeholder="Check original" pattern={j>=5?'[0-9]{1,12}([.][0-9]{1,2})?':j===4?'[A-Za-z0-9]{15}':j===2||j===3?'[0-9]{4}-[0-9]{2}-[0-9]{2}':undefined} onChange={e=>{const v=j===4?e.target.value.toUpperCase().replace(/[ -]/g,''):e.target.value;set(old=>old.map(x=>x===row?{...x,values:x.values.map((a,k)=>k===j?v:a)}:x))}}/></label>)}</div>
  <GstReview row={row}/>
  <details><summary>View extracted text</summary><pre>{row.text}</pre></details>
- <button type="button" disabled={row.saving} onClick={()=>save(row)}>{row.saving?'Saving…':'Save to history'}</button>
+ <button type="button" disabled={row.saving} onClick={()=>save(row)}>{row.saving?'Saving…':'Save to history · '+business.name}</button>
  <strong role="alert">{row.issue}</strong></article>)}</form>
  </div><footer><small>English · INR · Files are processed on this laptop. Refresh clears unsaved reviews. Saved history stays on disk.</small><a href="/sample.pdf" download>Sample PDF</a></footer></main></>
 }

@@ -41,3 +41,13 @@ One invoice per file. No line item reconciliation, GST filing checks or guarante
 ## Supplier GSTIN review
 
 Scans with missing or suspect supplier GSTINs get a second local OCR pass at another resolution. Compare both text readings in the review panel. The parser recognizes GSTIN/UIN and GST No., ignores explicit buyer sections, and checks standard PAN-based identifiers using a local Luhn mod 36 checksum. This does not verify registration, supplier identity or tax compliance. A unique OCR repair can be suggested with a warning. A literal reading with a bad checksum can still be exported, so review warnings first. Ambiguous readings may remain blank. Multi-column layouts, unusual ID types and poor scans require manual review.
+
+## Managing businesses
+
+Use **Manage businesses** to rename **My business** for your first client. **+ Add business** creates and selects a new empty ledger. Names must be unique. An optional business GSTIN identifies the client on reports and is separate from supplier GSTINs on purchases. Each nonblank business GSTIN must be unique, including archived profiles.
+
+Choose **Active business** before importing. The tab remembers the selected business through refresh. Save or remove pending drafts before switching. Switching resets dashboard filters. Duplicate checks, searches, totals, history deletions and dashboard Excel reports apply only to the active business. The separate import batch download contains unsaved drafts.
+
+To retire a profile, select it and choose **Manage businesses → Archive active business**. Keep one business active. Restore archived profiles from the same menu. Editing a profile changes the name and GSTIN on future downloads, including reports for earlier dates.
+
+The first access migrates older invoices into **My business** in a single transaction. All businesses share data/ledger.sqlite3 and a single backup. The API now uses /clients/{client_id}/history for history operations. Reload old tabs after exporting any unsaved work. Anyone who can access this local app can switch businesses and restore archives. There are no individual logins or permissions.
