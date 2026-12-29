@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": ".venv/bin/python test_app.py",
+    "test": ".venv/bin/python test_history.py && .venv/bin/python test_app.py",
     "build": "esbuild ui.jsx --bundle --minify --outfile=ui.js"
   },
   "keywords": [],

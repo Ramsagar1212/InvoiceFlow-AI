@@ -1,3 +1,4 @@
+import Dashboard from './Dashboard'
 import React,{useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 const fields=['Vendor','Invoice number','Invoice date','Due date','Supplier GSTIN','GST (₹)','Total (₹)']
@@ -22,6 +23,19 @@ function GstReview({row}){
 }
 function App(){
  const [rows,set]=useState([]), [busy,status]=useState(''), [err,error]=useState(''), picker=useRef()
+ const [dashboard,show]=useState(true),[notice,notify]=useState('')
+ async function save(row){
+  const patch=changes=>set(old=>old.map(x=>x.id===row.id?{...x,...changes}:x))
+  notify('')
+  patch({saving:true,issue:''})
+  try{
+   const r=await fetch('/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({values:row.values})})
+   const data=await r.json()
+   if(!r.ok)throw Error(data.detail)
+   set(old=>old.filter(x=>x.id!==row.id))
+   notify('Saved '+row.values[1]+' to history.')
+  }catch(e){patch({saving:false,issue:e.message})}
+ }
  async function add(files){
   if(busy)return
   if(files.length+rows.length>100)return error('Limit each batch to 100 invoices.')
@@ -54,21 +68,24 @@ function App(){
    setTimeout(()=>URL.revokeObjectURL(a.href),5000)
   }catch(e){error(e.message)}
  }
- return <><header><nav><b><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#096852"/><path d="M9 10h17M9 17h12M9 24h7" stroke="#ccfce4" strokeWidth="3.5"/></svg>InvoiceFlow AI</b><i>● Local only</i></nav></header>
- <main><h1>Invoices to Excel</h1><p>Extract invoice details, review the numbers and download one spreadsheet.</p>
+ return <><header><nav><b><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#096852"/><path d="M9 10h17M9 17h12M9 24h7" stroke="#ccfce4" strokeWidth="3.5"/></svg>InvoiceFlow AI</b><div><button disabled={rows.some(r=>r.saving)} className={dashboard?'':'light'} onClick={()=>show(true)}>Dashboard</button>
+ <button className={dashboard?'light':''} onClick={()=>show(false)}>Import invoices {rows.length?'('+rows.length+')':''}</button></div><i>● Local only</i></nav></header>
+ <main>{dashboard&&<Dashboard open={()=>show(false)}/>}<div hidden={dashboard}><h1>Invoices to Excel</h1><p>Extract invoice details, review each invoice and save it to history or download the batch.</p>
  <section onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();add([...e.dataTransfer.files])}}>
  <svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="#096852" strokeWidth="2.5" strokeLinejoin="round"><circle cx="32" cy="32" r="32" fill="#def6eb" stroke="none"/><path d="M32 39V16m-9 9 9-9 9 9M16 35v10q0 3 3 3h26q3 0 3-3V35"/></svg>
  <h2>Drop invoices here</h2><p>PDF, PNG or JPG · One invoice per file · Up to 10 MB and 5 pages each</p>
  <input hidden style={{display:'none'}} multiple type="file" accept=".pdf,.jpg,.jpeg,.png" ref={picker} onChange={e=>{add([...e.target.files]);e.target.value=''}}/>
  <button disabled={!!busy} onClick={()=>picker.current.click()}>Choose files</button>
  <button className="light" disabled={!!busy} onClick={demo}>Try sample invoice</button>
- </section><div role="status">{busy}</div><strong role="alert">{err}</strong>
+ </section><div role="status">{busy||notice}</div><strong role="alert">{err}</strong>
  <form onSubmit={download}>{rows.length>0&&<><div className="row"><h2>Review invoices ({rows.length})</h2><button disabled={!!busy}>Download Excel ↓</button></div>
  <p>Verify every field against the original. Amber fields need attention. Blank values export as empty cells. Use YYYY-MM-DD dates.</p></>}
- {rows.map(row=><article key={row.id}><div className="row"><h2>{row.name} <i>{row.mode}</i></h2><button type="button" className="light" onClick={()=>set(old=>old.filter(x=>x!==row))}>Remove</button></div>
- <div className="grid">{fields.map((f,j)=><label key={f}>{f}<input value={row.values[j]} placeholder="Check original" pattern={j>=5?'[0-9]{1,12}([.][0-9]{1,2})?':j===4?'[A-Za-z0-9]{15}':j===2||j===3?'[0-9]{4}-[0-9]{2}-[0-9]{2}':undefined} onChange={e=>{const v=j===4?e.target.value.toUpperCase().replace(/[ -]/g,''):e.target.value;set(old=>old.map(x=>x===row?{...x,values:x.values.map((a,k)=>k===j?v:a)}:x))}}/></label>)}</div>
+ {rows.map(row=><article key={row.id}><div className="row"><h2>{row.name} <i>{row.mode}</i></h2><button type="button" disabled={row.saving} className="light" onClick={()=>set(old=>old.filter(x=>x!==row))}>Remove</button></div>
+ <div className="grid">{fields.map((f,j)=><label key={f}>{f}<input disabled={row.saving} value={row.values[j]} placeholder="Check original" pattern={j>=5?'[0-9]{1,12}([.][0-9]{1,2})?':j===4?'[A-Za-z0-9]{15}':j===2||j===3?'[0-9]{4}-[0-9]{2}-[0-9]{2}':undefined} onChange={e=>{const v=j===4?e.target.value.toUpperCase().replace(/[ -]/g,''):e.target.value;set(old=>old.map(x=>x===row?{...x,values:x.values.map((a,k)=>k===j?v:a)}:x))}}/></label>)}</div>
  <GstReview row={row}/>
- <details><summary>View extracted text</summary><pre>{row.text}</pre></details></article>)}</form>
- <footer><small>English · INR · Files are processed on this laptop. Refresh to clear results.</small><a href="/sample.pdf" download>Sample PDF</a></footer></main></>
+ <details><summary>View extracted text</summary><pre>{row.text}</pre></details>
+ <button type="button" disabled={row.saving} onClick={()=>save(row)}>{row.saving?'Saving…':'Save to history'}</button>
+ <strong role="alert">{row.issue}</strong></article>)}</form>
+ </div><footer><small>English · INR · Files are processed on this laptop. Refresh clears unsaved reviews. Saved history stays on disk.</small><a href="/sample.pdf" download>Sample PDF</a></footer></main></>
 }
 createRoot(document.querySelector('#root')).render(<App/>)

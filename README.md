@@ -6,10 +6,20 @@ Local prototype for English invoices in INR. Start with synthetic files only.
 
 Run ./start.sh in this directory and open http://127.0.0.1:8765 . Stop with Ctrl+C. If already running, open the URL directly. No API key or subscription is required.
 
-1. Click Try sample invoice. Compare the results with Sample PDF.
+1. Open Import invoices and click Try sample invoice. Compare the results with Sample PDF.
 2. Review and edit all seven fields. Blank cells are allowed. Check dates, vendor versus buyer GSTIN, currency and total in particular.
 3. Download Excel. The sample should show GST 1800 and total 11800.
-4. Refresh to clear the browser results. Downloaded spreadsheets remain on disk.
+4. Select Save to history to move a reviewed invoice into the dashboard. Refresh clears only unsaved reviews. Downloaded spreadsheets remain on disk.
+
+## Dashboard
+
+Save requires a vendor, invoice number, invoice date and total in INR. Use YYYY-MM-DD dates. Leave unknown GST or GSTIN blank and use the missing details filter to find those entries. A supplied GSTIN must pass the local check. Enter zero only when GST is known to be zero.
+
+The duplicate check compares invoice numbers ignoring case and whitespace within each April–March financial year. It matches supplier GSTINs when both are present, otherwise it uses the vendor name ignoring case and extra spaces. Check alternate vendor spellings manually. To correct a saved entry, keep the original file, delete the incorrect record after confirmation and reimport it.
+
+Search by vendor, number or GSTIN. Date bounds include both endpoints. Filters apply to all cards, charts, history and the three Excel report sheets. Bars compare gross spend within each chart. Vendor totals group by normalized name, so identical names combine even across GSTINs. GST summaries add only recorded GST amounts and show missing counts. They do not calculate tax credits, separate tax components or prepare returns.
+
+The unencrypted SQLite database at data/ledger.sqlite3 contains reviewed fields and metadata only. Original documents and OCR text are excluded. Stop the server before copying the database for a backup. Protect the database and downloaded reports. Set INVOICEFLOW_DB to use a different file. The dashboard loads all records locally and is intended for small personal ledgers.
 
 ## Setup on another Ubuntu system
 

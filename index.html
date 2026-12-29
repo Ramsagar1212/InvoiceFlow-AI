@@ -1,4 +1,19 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>InvoiceFlow AI</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7f6;color:#172e2b;font:15px system-ui}main,nav{max-width:1080px;margin:auto;padding:0 5%}header{background:white;border-bottom:1px solid #dfe6e2}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{height:76px;font-size:20px;letter-spacing:-.6px}nav b{display:flex;align-items:center;gap:10px}i{display:inline-block;background:#d7f6e8;padding:7px 12px;font:600 12px system-ui;color:#11674f;letter-spacing:0;border-radius:30px}h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1.7px;margin:48px 0 6px}p,small{color:#566963;line-height:1.55}p{margin:6px 0 22px}section,article{background:white;border:1px solid #dde5e0;border-radius:18px;padding:24px;margin:20px 0}section{text-align:center;padding:38px 15px;border:2px dashed #a9c7bb;background:#fbfffd}section:hover{border-color:#168369}h2{font-size:20px;letter-spacing:-.5px;margin:10px 0;overflow-wrap:anywhere}button{font:600 14px system-ui;cursor:pointer;border:1px solid #096852;border-radius:9px;background:#096852;color:white;padding:11px 18px;margin:4px}button:hover{filter:brightness(.92)}button:disabled{opacity:.5;cursor:default}.light{background:white;color:#096852;border-color:#cbdad4}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:15px;margin:20px 0}label,summary{font-size:13px;font-weight:600;color:#455953}input{display:block;padding:11px;width:100%;font:15px system-ui;margin-top:6px;border:1px solid #cedbd7;border-radius:7px}input:invalid,input:placeholder-shown{background:#fff9ec;border-color:#dfb35a}summary{cursor:pointer}pre{white-space:pre-wrap;overflow:auto;max-height:300px;background:#f6f7f6;padding:14px}footer{margin:30px 0 60px}strong{color:#984912}svg{vertical-align:middle}
+main,nav{max-width:1320px}nav{height:auto;padding-block:14px}a{color:#096852}details{margin-bottom:16px}
+.dash{padding-top:32px}.dash h1{margin:0}.report{font-weight:650}
+.dash article{padding:20px;margin:0 0 18px;min-width:0}
+.filters,.metrics,.charts{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.filters{grid-template-columns:2fr 1.4fr 1fr 1fr;margin-bottom:12px}
+.filters label{min-width:0}.filters select,.filters input{background:white;border:1px solid #cedbd7;border-radius:8px;height:44px;margin-top:6px;font:14px system-ui;width:100%;padding:8px}
+input[type=checkbox]{display:inline;width:auto;accent-color:#096852;vertical-align:middle;margin:0 5px 0 0}
+.metrics article{font-size:14px;color:#476459;margin-bottom:8px}
+.metrics article:first-child{color:#ddfff0;background:#096852}.metrics b{display:block;font-size:clamp(18px,2vw,26px);overflow-wrap:anywhere;margin-top:6px}
+.charts{grid-template-columns:repeat(2,minmax(0,1fr))}.scroll{overflow:auto;max-height:420px}
+.breakdown{padding:13px 6px 12px 0;overflow-wrap:anywhere}.track{margin:8px 0;background:#edf3f1;border-radius:6px;overflow:hidden}.track div{height:8px;background:#128063}.charts article+article .track div{background:#347a99}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:10px;border-bottom:1px solid #e1ebe6}th{position:sticky;top:0;background:#f2f7f4}td button.light{color:#963a23;padding:7px 10px}
+@media(max-width:900px){.filters,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}}
+@media(max-width:680px){nav div{order:3;width:100%}button{padding:10px}.filters{grid-template-columns:1fr}.dash article{padding:14px}.metrics{gap:8px}nav{font-size:17px}}
 </style><div id="root"></div><script src="/ui.js"></script></html>

@@ -12,6 +12,8 @@ from PIL import Image, ImageOps
 from reportlab.pdfgen.canvas import Canvas
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+from history import router as history_router
+app.include_router(history_router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost','127.0.0.1','testserver'])
 lock = threading.Lock()
 Image.MAX_IMAGE_PIXELS = 16000000
